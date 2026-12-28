@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Lexend';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Lexend', 'Noto Sans Tamil', 'Nirmala UI', 'Noto Sans Sinhala', system-ui, sans-serif;
+
+  --color-navy-50: #f0f4f9;
+  --color-navy-100: #dce6f0;
+  --color-navy-200: #b6c9dc;
+  --color-navy-300: #86a5c3;
+  --color-navy-500: #3b6b99;
+  --color-navy-600: #2a5580;
+  --color-navy-700: #1b4168;
+  --color-navy-800: #123253;
+  --color-navy-900: #0a2540;
+  --color-navy-950: #061a2e;
+
+  --color-orange-50: #fff6ea;
+  --color-orange-100: #fee8cc;
+  --color-orange-200: #fdd09a;
+  --color-orange-400: #fba947;
+  --color-orange-500: #f7931e;
+  --color-orange-600: #dc7a08;
+  --color-orange-700: #a34f06;
+
+  --color-mist-50: #f7f9fb;
+  --color-mist-100: #eff2f6;
+  --color-mist-200: #dfe5ec;
+  --color-mist-300: #c6cfda;
+  --color-mist-400: #7f8da0;
+  --color-mist-500: #5b6a7e;
+  --color-mist-600: #46556a;
+
+  --color-good-50: #e9f6ee;
+  --color-good-600: #17703f;
+  --color-bad-50: #fdeeec;
+  --color-bad-600: #b3261e;
+
+  --animate-rise: rise 0.35s ease-out both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-mist-50 font-sans text-navy-900 antialiased; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-orange-500); outline-offset: 2px; }
+}
+
+/* Presentation mode scales every rem, so slides stay legible on a projector. */
+@media (min-width: 1100px) {
+  html.presenting { font-size: clamp(16px, 1.28vw, 34px); }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary { @apply bg-orange-500 text-navy-950 enabled:hover:bg-orange-400; }
+  a.btn-primary { @apply hover:bg-orange-400; }
+  .btn-dark { @apply bg-navy-900 text-white hover:bg-navy-700; }
+  .btn-outline { @apply border border-mist-300 bg-white text-navy-900 hover:border-navy-500 hover:bg-navy-50; }
+  .btn-ghost { @apply text-navy-800 hover:bg-navy-50; }
+  .btn-danger { @apply bg-bad-600 text-white hover:bg-bad-600/90; }
+  .btn-icon { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-navy-800 transition-colors hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-35; }
+
+  .panel { @apply rounded-xl border border-mist-200 bg-white; }
+
+  /* The site's visual grammar: dashed = still a guess, solid = backed by evidence. */
+  .guess { @apply rounded-xl border-2 border-dashed border-mist-400 bg-white; }
+  .proven { @apply rounded-xl border-2 border-solid border-navy-900 bg-white; }
+
+  .input {
+    @apply w-full rounded-lg border border-mist-400 bg-white px-3 py-2.5 text-base text-navy-900 placeholder:text-mist-500 focus:border-navy-700 sm:text-sm;
+  }
+  .input[aria-invalid='true'] { @apply border-bad-600 bg-bad-50; }
+}
+
+.flip { perspective: 1200px; }
+.flip-inner { transform-style: preserve-3d; transition: transform 0.5s; }
+.flip-inner[data-flipped='true'] { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
