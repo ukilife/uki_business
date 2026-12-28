@@ -15,6 +15,10 @@ npm test         # logic tests
 npm run build    # type check and build dist/index.html
 ```
 
+## Publish
+
+Every push to `main` runs the tests, builds the site and publishes it to https://ukilife.github.io/uki_business/. The steps are in `.github/workflows/deploy.yml`. If a test fails, the live site stays as it was.
+
 ## Where things are
 
 | Folder | Contents |
