@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { KindBadge, PageHeader } from '@/components/ui'
-import { SESSION_MINUTES, SLIDES } from '@/slides'
+import { SESSION_MINUTES } from '@/slides'
 import { cx } from '@/lib/utils'
 import { useStore } from '@/store/store'
 
@@ -72,22 +72,6 @@ export const ValidationOverview = () => {
           {(view === 'instructor' ? FACILITATION : OUTCOMES).map((o) => <li key={o} className="border-l-4 border-orange-500 pl-4 leading-relaxed">{o}</li>)}
         </ul>
       </section>
-
-      {view === 'instructor' && (
-        <section aria-labelledby="plan-title">
-          <h2 id="plan-title" className="text-2xl font-semibold tracking-tight">Slide plan</h2>
-          <div className="panel mt-5 overflow-x-auto">
-            <table className="w-full min-w-[38rem] text-left text-sm">
-              <thead className="bg-mist-100"><tr><th className="px-4 py-3 font-medium">Slide</th><th className="px-4 py-3 font-medium">Time</th><th className="px-4 py-3 font-medium">Ask the class</th></tr></thead>
-              <tbody className="divide-y divide-mist-200">
-                {SLIDES.map((s, i) => (
-                  <tr key={s.title}><td className="px-4 py-3 font-medium">{i + 1}. {s.title}</td><td className="whitespace-nowrap px-4 py-3">{s.minutes} min</td><td className="px-4 py-3 text-mist-600">{s.ask}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
     </div>
   )
 }
