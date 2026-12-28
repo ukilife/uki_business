@@ -1,4 +1,4 @@
-import type { AppState, MockInterview, RealInterview, RealProject } from '@/types'
+import type { AppState, IdeaLab, MockInterview, Observation, RealInterview, RealProject } from '@/types'
 import { newId, today } from '@/lib/utils'
 
 export const emptyMock = (): MockInterview => ({
@@ -69,6 +69,21 @@ export const emptyReal = (): RealProject => ({
   },
 })
 
+export const emptyObservation = (environment = ''): Observation => ({
+  id: newId(), environment, problem: '', who: '', current: '', impact: '', source: '',
+})
+
+export const emptyLab = (): IdeaLab => ({
+  studentName: '',
+  mindset: { skills: '', industries: '', problems: '', reach: '' },
+  observations: [],
+  draft: null,
+  aiNotes: {},
+  combo: { customer: 'Farmers', problem: 'Language barriers', capability: 'Voice assistant' },
+  ideas: [],
+  strength: { ideaId: '', advantages: [], specific: '', difference: '', hardToCopy: '', withoutAi: '', stronger: '' },
+})
+
 export const emptyState = (): AppState => ({
   view: 'student',
   slide: 0,
@@ -78,4 +93,5 @@ export const emptyState = (): AppState => ({
   mock: emptyMock(),
   mockInterviews: [],
   real: emptyReal(),
+  lab: emptyLab(),
 })

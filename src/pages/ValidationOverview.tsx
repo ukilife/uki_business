@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { DataControls } from '@/components/DataControls'
-import { IdeaToEvidence } from '@/components/Illustrations'
-import { KindBadge } from '@/components/ui'
+import { KindBadge, PageHeader } from '@/components/ui'
 import { SESSION_MINUTES, SLIDES } from '@/slides'
 import { cx } from '@/lib/utils'
 import { useStore } from '@/store/store'
@@ -22,7 +20,7 @@ const FACILITATION = [
   'At slide 14, students open the mock interview on their own devices.',
 ]
 
-export const Overview = () => {
+export const ValidationOverview = () => {
   const view = useStore((s) => s.view)
   const slide = useStore((s) => s.slide)
   const mocks = useStore((s) => s.mockInterviews.length)
@@ -33,23 +31,19 @@ export const Overview = () => {
     { to: '/presentation', title: 'Interactive presentation', text: 'Fifteen short slides with polls, sorting activities and examples.', status: slide > 0 ? `Continue from slide ${slide + 1}` : '15 slides', style: 'panel' },
     { to: '/playground', title: 'Customer interview playground', text: 'Prepare questions, run a three-minute mock interview and reflect on it.', status: `${mocks} submitted`, style: 'guess', kind: 'mock' as const },
     { to: '/validation', title: 'Real customer validation', text: 'Plan your research, record actual interviews and see the results.', status: `${reals} of ${planned} interviews`, style: 'proven', kind: 'real' as const },
-    { to: '/report', title: 'Validation report', text: 'Check what is complete, preview and download your PDF.', status: 'Two report types', style: 'panel' },
+    { to: '/report', title: 'Validation report', text: 'Check what is complete, preview and download your PDF.', status: 'Three report types', style: 'panel' },
   ]
 
   return (
     <div className="space-y-14">
-      <section className="grid items-center gap-8 rounded-2xl bg-navy-900 p-6 text-white sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-14">
-        <div>
-          <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Validate Before You Build</h1>
-          <p className="mt-4 text-lg text-navy-200 sm:text-xl">Testing business ideas with real customers. A {SESSION_MINUTES}-minute session.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/presentation" className="btn btn-primary min-h-12 px-6 text-base">
-              {slide > 0 ? 'Continue the session' : 'Start the session'} <ArrowRight className="size-5" />
-            </Link>
-            <Link to="/playground" className="btn min-h-12 border border-navy-300 px-6 text-base hover:bg-navy-800">Go to the mock interview</Link>
-          </div>
+      <section>
+        <PageHeader title="Validate Before You Build">Testing business ideas with real customers. A {SESSION_MINUTES}-minute session.</PageHeader>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/presentation" className="btn btn-primary min-h-12 px-6 text-base">
+            {slide > 0 ? 'Continue the session' : 'Start the session'} <ArrowRight className="size-5" />
+          </Link>
+          <Link to="/playground" className="btn btn-outline min-h-12 px-6 text-base">Go to the mock interview</Link>
         </div>
-        <IdeaToEvidence className="w-full text-navy-200" />
       </section>
 
       <section aria-labelledby="pages-title">
@@ -94,8 +88,6 @@ export const Overview = () => {
           </div>
         </section>
       )}
-
-      <DataControls />
     </div>
   )
 }

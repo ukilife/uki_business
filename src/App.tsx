@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
-import { Overview } from '@/pages/Overview'
+import { Home } from '@/pages/Home'
+import { IdeaLab } from '@/pages/IdeaLab'
 import { Playground } from '@/pages/Playground'
 import { Presentation } from '@/pages/Presentation'
 import { RealValidation } from '@/pages/RealValidation'
 import { Report } from '@/pages/Report'
+import { ValidationOverview } from '@/pages/ValidationOverview'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -15,8 +17,10 @@ export default function App() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<Overview />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/validation-overview" element={<ValidationOverview />} />
         <Route path="/presentation" element={<Presentation />} />
+        <Route path="/idea-lab" element={<IdeaLab />} />
         <Route path="/playground" element={<Playground />} />
         <Route path="/validation" element={<RealValidation />} />
         <Route path="/report" element={<Report />} />

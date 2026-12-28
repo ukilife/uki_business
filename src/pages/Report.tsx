@@ -5,6 +5,7 @@ import { DataControls } from '@/components/DataControls'
 import { Empty, Feedback, KindBadge, PageHeader } from '@/components/ui'
 import { cx, formatDate } from '@/lib/utils'
 import { conclusionErrors, planErrors } from '@/lib/validation'
+import { buildIdeaReport } from '@/reports/ideaReport'
 import { buildMockReport } from '@/reports/mockReport'
 import { downloadReport } from '@/reports/pdf'
 import { buildRealReport } from '@/reports/realReport'
@@ -50,6 +51,26 @@ const RealPanel = () => {
   )
 }
 
+const IdeaPanel = () => {
+  const lab = useStore((s) => s.lab)
+  if (!lab.observations.length && !lab.ideas.length)
+    return (
+      <Empty title="No ideas saved yet" action={<Link to="/idea-lab" className="btn btn-primary">Open the idea lab</Link>}>
+        Record problems and save ideas in the lab. Your summary will appear here.
+      </Empty>
+    )
+  const report = buildIdeaReport(lab)
+  return (
+    <div className="space-y-6">
+      <div className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+        <p className="text-sm text-mist-600">{lab.studentName.trim() ? `Prepared by ${lab.studentName}.` : 'Add your name in the idea lab before you download.'}</p>
+        <button type="button" className="btn btn-primary" disabled={!lab.studentName.trim()} onClick={() => downloadReport(report)}><Download className="size-4" /> Download PDF</button>
+      </div>
+      <ReportPreview report={report} />
+    </div>
+  )
+}
+
 const MockPanel = () => {
   const list = useStore((s) => s.mockInterviews)
   const [id, setId] = useState('')
@@ -79,12 +100,12 @@ const MockPanel = () => {
 
 export const Report = () => {
   const [params, setParams] = useSearchParams()
-  const type = params.get('type') === 'mock' ? 'mock' : 'real'
+  const type = (['mock', 'idea'] as const).find((t) => t === params.get('type')) ?? 'real'
   return (
     <div>
-      <PageHeader title="Validation Report">Preview and download your reports. Practice and real evidence are always kept in separate documents.</PageHeader>
-      <div role="group" aria-label="Report type" className="mb-6 grid gap-3 sm:grid-cols-2">
-        {([['real', 'Real customer validation report', 'For your assignment submission.'], ['mock', 'Mock customer interview report', 'A record of your practice.']] as const).map(([id, title, text]) => (
+      <PageHeader title="Validation Report">Preview and download your reports. Ideas, practice and real evidence are always kept in separate documents.</PageHeader>
+      <div role="group" aria-label="Report type" className="mb-6 grid gap-3 sm:grid-cols-3">
+        {([['real', 'Real customer validation report', 'For your assignment submission.'], ['mock', 'Mock customer interview report', 'A record of your practice.'], ['idea', 'Idea lab report', 'Observed problems and early ideas.']] as const).map(([id, title, text]) => (
           <button key={id} type="button" aria-pressed={type === id} onClick={() => setParams({ type: id }, { replace: true })} className={cx('rounded-xl border-2 p-4 text-left', type === id ? 'border-orange-500 bg-orange-50' : 'border-mist-300 bg-white hover:border-navy-500')}>
             <KindBadge kind={id} />
             <span className="mt-3 block font-semibold">{title}</span>
@@ -92,7 +113,7 @@ export const Report = () => {
           </button>
         ))}
       </div>
-      {type === 'real' ? <RealPanel /> : <MockPanel />}
+      {type === 'real' ? <RealPanel /> : type === 'mock' ? <MockPanel /> : <IdeaPanel />}
       <div className="mt-10"><DataControls /></div>
     </div>
   )

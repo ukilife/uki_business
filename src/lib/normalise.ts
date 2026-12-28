@@ -3,9 +3,9 @@
  * Unknown keys are dropped; wrong types fall back to safe defaults.
  */
 import type {
-  AppState, Clock, Hypothesis, MockInterview, Objective, Question, RealInterview, RealProject,
+  AppState, Clock, Hypothesis, Idea, IdeaLab, MockInterview, Objective, Observation, Question, RealInterview, RealProject,
 } from '@/types'
-import { emptyInterview, emptyMock, emptyReal, emptyState } from '@/store/defaults'
+import { emptyInterview, emptyLab, emptyMock, emptyObservation, emptyReal, emptyState } from '@/store/defaults'
 import { newId } from './utils'
 
 type Obj = Record<string, unknown>
@@ -131,6 +131,38 @@ export const normaliseReal = (v: unknown): RealProject => {
   }
 }
 
+const observation = (v: unknown): Observation => {
+  const base = strFields(emptyObservation(), v)
+  return { ...base, id: base.id || newId() }
+}
+
+const rating = (v: unknown) => (typeof v === 'number' ? Math.round(num(v, 3, 1, 5)) : null)
+
+const idea = (v: unknown): Idea => {
+  const i = obj(v)
+  return {
+    ...strFields({ id: newId(), name: '', customer: '', problem: '', capability: '', statement: '', observationId: '' }, i),
+    serious: rating(i.serious),
+    reach: rating(i.reach),
+    know: rating(i.know),
+  }
+}
+
+export const normaliseLab = (v: unknown): IdeaLab => {
+  const l = obj(v)
+  const base = emptyLab()
+  return {
+    studentName: str(l.studentName),
+    mindset: strFields(base.mindset, l.mindset),
+    observations: arr(l.observations).map(observation),
+    draft: l.draft ? observation(l.draft) : null,
+    aiNotes: Object.fromEntries(Object.entries(obj(l.aiNotes)).map(([k, n]) => [k, { observationId: str(obj(n).observationId), note: str(obj(n).note) }])),
+    combo: strFields(base.combo, l.combo),
+    ideas: arr(l.ideas).map(idea),
+    strength: { ...strFields(base.strength, l.strength), advantages: strs(obj(l.strength).advantages) },
+  }
+}
+
 export const normaliseState = (v: unknown): AppState => {
   const s = obj(v)
   const base = emptyState()
@@ -143,5 +175,6 @@ export const normaliseState = (v: unknown): AppState => {
     mock: s.mock ? normaliseMock(s.mock) : base.mock,
     mockInterviews: arr(s.mockInterviews).map(normaliseMock),
     real: normaliseReal(s.real),
+    lab: normaliseLab(s.lab),
   }
 }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { AppState, MockInterview, RealProject } from '@/types'
+import type { AppState, IdeaLab, MockInterview, RealProject } from '@/types'
 import { normaliseState } from '@/lib/normalise'
 import { emptyState } from './defaults'
 
@@ -54,6 +54,9 @@ export const updateMock = (fn: (m: MockInterview) => Partial<MockInterview>) =>
 
 export const updateReal = (fn: (r: RealProject) => Partial<RealProject>) =>
   setState((s) => ({ real: { ...s.real, ...fn(s.real) } }))
+
+export const updateLab = (fn: (l: IdeaLab) => Partial<IdeaLab>) =>
+  setState((s) => ({ lab: { ...s.lab, ...fn(s.lab) } }))
 
 /** Persisted state for one slide activity. */
 export const useActivity = <T,>(id: string, initial: T): [T, (v: T) => void] => {

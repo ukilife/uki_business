@@ -122,13 +122,14 @@ class Writer {
   cover(r: Report) {
     const { doc } = this
     doc.addImage(logo, 'PNG', PAGE.left, 14, 36, 20.9)
-    const label: Style = { size: 8.5, bold: true, color: r.kind === 'mock' ? ORANGE_DARK : WHITE }
+    const solid = r.kind === 'real'
+    const label: Style = { size: 8.5, bold: true, color: solid ? WHITE : ORANGE_DARK }
     this.use(label)
     const w = doc.getTextWidth(r.label) + 8
-    doc.setDrawColor(...(r.kind === 'mock' ? ORANGE_DARK : NAVY)).setLineWidth(0.4)
-    if (r.kind === 'mock') doc.setLineDashPattern([1.2, 1], 0)
+    doc.setDrawColor(...(solid ? NAVY : ORANGE_DARK)).setLineWidth(0.4)
+    if (!solid) doc.setLineDashPattern([1.2, 1], 0)
     else doc.setFillColor(...NAVY)
-    doc.rect(PAGE.right - w, 20, w, 8, r.kind === 'mock' ? 'S' : 'FD')
+    doc.rect(PAGE.right - w, 20, w, 8, solid ? 'FD' : 'S')
     doc.setLineDashPattern([], 0)
     doc.text(r.label, PAGE.right - w + 4, 25.1)
     this.y = 44

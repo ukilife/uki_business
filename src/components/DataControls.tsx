@@ -13,10 +13,12 @@ export const DataControls = () => {
   const [message, setMessage] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null)
   const mocks = useStore((s) => s.mockInterviews.length)
   const reals = useStore((s) => s.real.interviews.length)
+  const problems = useStore((s) => s.lab.observations.length)
+  const ideas = useStore((s) => s.lab.ideas.length)
 
   const exportJson = () => {
     downloadBlob(new Blob([JSON.stringify(buildExport(getState()), null, 2)], { type: 'application/json' }), `uki-interview-records-${today()}.json`)
-    setMessage({ tone: 'good', text: `Exported ${mocks} mock and ${reals} real interviews.` })
+    setMessage({ tone: 'good', text: `Exported ${mocks} mock and ${reals} real interviews, ${problems} observed problems and ${ideas} ideas.` })
   }
 
   const read = async (file: File | undefined) => {
@@ -32,7 +34,7 @@ export const DataControls = () => {
   const finish = (mode: 'merge' | 'replace') => {
     if (!pending) return
     setState((s) => (mode === 'merge' ? mergeImport(s, pending) : replaceImport(pending)))
-    setMessage({ tone: 'good', text: `Imported ${pending.mockInterviews.length} mock and ${pending.realValidation.interviews.length} real interviews.` })
+    setMessage({ tone: 'good', text: `Imported ${pending.mockInterviews.length} mock and ${pending.realValidation.interviews.length} real interviews${pending.ideaLab ? `, ${pending.ideaLab.observations.length} observed problems and ${pending.ideaLab.ideas.length} ideas` : ''}.` })
     setPending(null)
   }
 
@@ -40,7 +42,7 @@ export const DataControls = () => {
     <section aria-labelledby="data-title" className="panel p-5 sm:p-6">
       <h2 id="data-title" className="text-lg font-semibold">Your saved records</h2>
       <p className="mt-1 max-w-2xl text-sm leading-relaxed text-mist-600">
-        {mocks} mock and {reals} real interviews are saved in this browser. Export a file to move them to another device or combine your team’s interviews.
+        {mocks} mock interviews, {reals} real interviews, {problems} observed problems and {ideas} ideas are saved in this browser. Export a file to move them to another device or combine your team’s interviews.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" className="btn btn-outline" onClick={exportJson}><Download className="size-4" /> Export JSON</button>
@@ -59,7 +61,7 @@ export const DataControls = () => {
         <ConfirmButton
           className="btn btn-ghost text-bad-600"
           title="Clear all saved data?"
-          message="This deletes every answer, mock interview and real interview saved in this browser. It cannot be undone. Export a JSON file first if you may need them."
+          message="This deletes every answer, idea, mock interview and real interview saved in this browser. It cannot be undone. Export a JSON file first if you may need them."
           confirmLabel="Clear everything"
           onConfirm={() => {
             setState((s) => ({ ...emptyState(), view: s.view }))
@@ -83,7 +85,7 @@ export const DataControls = () => {
           }
         >
           The file{pending.exportedAt && ` from ${formatDate(pending.exportedAt)}`} contains {pending.mockInterviews.length} mock and {pending.realValidation.interviews.length} real
-          interviews. Combining keeps your records and adds the new ones. If the same interview is in both, the imported copy is used. Replacing deletes your current records.
+          interviews{pending.ideaLab && `, ${pending.ideaLab.observations.length} observed problems and ${pending.ideaLab.ideas.length} ideas`}. Combining keeps your records and adds the new ones. If the same record is in both, the imported copy is used. Replacing deletes your current records.
         </Dialog>
       )}
     </section>

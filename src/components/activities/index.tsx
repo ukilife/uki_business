@@ -141,7 +141,7 @@ export const Picker = <T extends { id: string; name: string }>({
   const item = items.find((i) => i.id === active) ?? items[0]
   return (
     <div className={cx('grid gap-4', layout === 'side' && 'lg:grid-cols-[17rem_1fr]')}>
-      <div role="group" aria-label={label} className={cx('grid grid-cols-2 gap-1.5', layout === 'side' ? 'lg:grid-cols-1 lg:content-start' : 'lg:grid-cols-7')}>
+      <div role="group" aria-label={label} className={cx('grid grid-cols-2 gap-1.5', layout === 'side' ? 'lg:grid-cols-1 lg:content-start' : 'lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none')}>
         {items.map((i) => (
           <button
             key={i.id}

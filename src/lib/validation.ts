@@ -1,4 +1,4 @@
-import type { MockInterview, RealInterview, RealProject } from '@/types'
+import type { MockInterview, Observation, RealInterview, RealProject } from '@/types'
 import { filled } from './utils'
 
 export type Errors = Record<string, string>
@@ -88,5 +88,19 @@ export const conclusionErrors = (r: RealProject): Errors => {
   if (!r.conclusion.decision) e.decision = 'Choose continue, refine or pivot.'
   need(e, 'rationale', r.conclusion.rationale, 'Explain the evidence behind your decision.')
   need(e, 'nextSteps', r.conclusion.nextSteps, 'Write your next steps.')
+  return e
+}
+
+export const MIN_OBSERVATIONS = 5
+
+export const observationErrors = (o: Observation): Errors => {
+  const e: Errors = {}
+  need(e, 'environment', o.environment, 'Choose the environment.')
+  need(e, 'who', o.who, 'Describe who experiences the problem.')
+  if (looksPersonal(o.who)) e.who = 'Describe a group, not a person’s contact details.'
+  need(e, 'problem', o.problem, 'Describe the problem you observed.')
+  need(e, 'current', o.current, 'Write how people deal with it today.')
+  need(e, 'impact', o.impact, 'Write the negative impact.')
+  need(e, 'source', o.source, 'Choose where the observation came from.')
   return e
 }

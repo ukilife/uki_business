@@ -1,5 +1,5 @@
-import type { AppState, Hypothesis, MockInterview, Question, RealProject } from '@/types'
-import { normaliseMock, normaliseReal } from './normalise'
+import type { AppState, Hypothesis, IdeaLab, MockInterview, Question, RealProject } from '@/types'
+import { normaliseLab, normaliseMock, normaliseReal } from './normalise'
 
 const APP = 'uki-validate-before-you-build'
 
@@ -11,6 +11,8 @@ export interface TransferFile {
   mockInterviews: MockInterview[]
   /** Interviews with actual potential customers. */
   realValidation: RealProject
+  /** Brainstorming. Null in files exported before the idea lab existed. */
+  ideaLab: IdeaLab | null
 }
 
 export const buildExport = (s: AppState): TransferFile => ({
@@ -19,6 +21,7 @@ export const buildExport = (s: AppState): TransferFile => ({
   exportedAt: new Date().toISOString(),
   mockInterviews: s.mockInterviews,
   realValidation: { ...s.real, draft: null },
+  ideaLab: { ...s.lab, draft: null },
 })
 
 export const parseImport = (text: string): TransferFile => {
@@ -35,6 +38,7 @@ export const parseImport = (text: string): TransferFile => {
     exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : '',
     mockInterviews: Array.isArray(data.mockInterviews) ? data.mockInterviews.map(normaliseMock) : [],
     realValidation: normaliseReal(data.realValidation),
+    ideaLab: data.ideaLab ? normaliseLab(data.ideaLab) : null,
   }
 }
 
@@ -53,10 +57,21 @@ const fillGaps = <T extends object>(current: T, incoming: T): T =>
     }),
   ) as T
 
+const mergeLab = (current: IdeaLab, incoming: IdeaLab): IdeaLab => ({
+  ...current,
+  studentName: current.studentName || incoming.studentName,
+  mindset: fillGaps(current.mindset, incoming.mindset),
+  observations: byId(current.observations, incoming.observations),
+  aiNotes: { ...incoming.aiNotes, ...Object.fromEntries(Object.entries(current.aiNotes).filter(([, n]) => n.note.trim())) },
+  ideas: byId(current.ideas, incoming.ideas),
+  strength: fillGaps(current.strength, incoming.strength),
+})
+
 export const mergeImport = (s: AppState, file: TransferFile): Partial<AppState> => {
   const inc = file.realValidation
   return {
     mockInterviews: byId(s.mockInterviews, file.mockInterviews),
+    ...(file.ideaLab && { lab: mergeLab(s.lab, file.ideaLab) }),
     real: {
       plan: fillGaps(s.real.plan, inc.plan),
       questions: byId<Question>(s.real.questions, inc.questions),
@@ -71,4 +86,5 @@ export const mergeImport = (s: AppState, file: TransferFile): Partial<AppState> 
 export const replaceImport = (file: TransferFile): Partial<AppState> => ({
   mockInterviews: file.mockInterviews,
   real: file.realValidation,
+  ...(file.ideaLab && { lab: file.ideaLab }),
 })

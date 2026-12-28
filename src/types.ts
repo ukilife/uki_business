@@ -1,7 +1,7 @@
 export type ViewMode = 'student' | 'instructor'
 
 /** Where a piece of data came from. Shown everywhere data is shown. */
-export type DataKind = 'demo' | 'mock' | 'real'
+export type DataKind = 'demo' | 'idea' | 'mock' | 'real'
 
 export type Objective =
   | 'background'
@@ -150,6 +150,60 @@ export interface RealProject {
   conclusion: RealConclusion
 }
 
+// ---------- Idea lab (brainstorming) ----------
+
+export interface Observation {
+  id: string
+  environment: string
+  problem: string
+  who: string
+  current: string
+  impact: string
+  source: string
+}
+
+export interface Combo {
+  customer: string
+  problem: string
+  capability: string
+}
+
+export interface Idea extends Combo {
+  id: string
+  name: string
+  statement: string
+  /** Observation that inspired the idea, if any. */
+  observationId: string
+  serious: number | null
+  reach: number | null
+  know: number | null
+}
+
+export interface AiNote {
+  observationId: string
+  note: string
+}
+
+export interface IdeaLab {
+  studentName: string
+  mindset: { skills: string; industries: string; problems: string; reach: string }
+  observations: Observation[]
+  /** Observation being written, kept so a refresh never loses it. */
+  draft: Observation | null
+  aiNotes: Record<string, AiNote>
+  combo: Combo
+  ideas: Idea[]
+  strength: {
+    ideaId: string
+    advantages: string[]
+    specific: string
+    difference: string
+    hardToCopy: string
+    withoutAi: string
+    stronger: string
+  }
+}
+
 // ---------- App ----------
 
 export interface ProblemStatement {
@@ -170,4 +224,5 @@ export interface AppState {
   mock: MockInterview
   mockInterviews: MockInterview[]
   real: RealProject
+  lab: IdeaLab
 }

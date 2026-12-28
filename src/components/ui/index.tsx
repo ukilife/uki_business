@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Check, ChevronDown, FlaskConical, MessagesSquare, Plus, ShieldCheck, X } from 'lucide-react'
+import { Check, ChevronDown, FlaskConical, Lightbulb, MessagesSquare, Plus, ShieldCheck, X } from 'lucide-react'
 import type { DataKind } from '@/types'
 import { cx } from '@/lib/utils'
 
@@ -7,6 +7,7 @@ import { cx } from '@/lib/utils'
 
 const KIND = {
   demo: { label: 'Demonstration data', icon: FlaskConical, style: 'border-dashed border-mist-400 bg-mist-100 text-mist-600' },
+  idea: { label: 'Brainstorming, not validated', icon: Lightbulb, style: 'border-dashed border-navy-500 bg-navy-50 text-navy-800' },
   mock: { label: 'Mock practice', icon: MessagesSquare, style: 'border-dashed border-orange-600 bg-orange-50 text-orange-700' },
   real: { label: 'Real customer evidence', icon: ShieldCheck, style: 'border-solid border-navy-900 bg-navy-900 text-white' },
 } as const
