@@ -1,7 +1,7 @@
 export type ViewMode = 'student' | 'instructor'
 
 /** Where a piece of data came from. Shown everywhere data is shown. */
-export type DataKind = 'demo' | 'idea' | 'mock' | 'real'
+export type DataKind = 'demo' | 'idea' | 'model' | 'mock' | 'real'
 
 export type Objective =
   | 'background'
@@ -204,6 +204,74 @@ export interface IdeaLab {
   }
 }
 
+// ---------- Business model lab ----------
+
+export type BlockId = 'segments' | 'value' | 'channels' | 'relationships' | 'revenue' | 'activities' | 'partners' | 'resources' | 'costs'
+export type NoteStatus = 'assumption' | 'supported' | 'challenged' | 'needs'
+export type NoteColour = 'yellow' | 'orange' | 'blue' | 'green' | 'pink'
+
+export interface CanvasNote {
+  id: string
+  block: BlockId
+  text: string
+  colour: NoteColour
+  status: NoteStatus
+  /** Lesson answer this note came from. Empty for notes written on the canvas. */
+  source: string
+  /** True once changed on the canvas, so the lesson no longer overwrites it. */
+  edited: boolean
+}
+
+export interface BmcActivity { id: string; text: string; group: string; level: string }
+export interface BmcPartner { id: string; name: string; gives: string; gets: string; why: string; risk: string; alternative: string; status: string }
+export interface BmcResource { id: string; name: string; category: string; purpose: string; status: string; method: string; cost: number; priority: string }
+
+/** Monthly estimates unless named otherwise. A revenue row counts only when it is switched on. */
+export interface BmcMoney {
+  useSales: boolean
+  customers: number
+  price: number
+  frequency: number
+  useSubscriptions: boolean
+  subscribers: number
+  fee: number
+  useCommission: boolean
+  transactions: number
+  averageSale: number
+  commission: number
+  useOther: boolean
+  otherIncome: number
+  fixed: number
+  variable: number
+  volume: number
+  annual: number
+  startup: number
+  unitPrice: number
+}
+
+export interface BmcContent {
+  name: string
+  about: string
+  currency: string
+  notes: CanvasNote[]
+  /** Lesson answers keyed as "block.field". */
+  answers: Record<string, string>
+  /** Channels chosen for each customer journey stage. */
+  journey: Record<string, string[]>
+  revenueModels: string[]
+  activities: BmcActivity[]
+  partners: BmcPartner[]
+  resources: BmcResource[]
+  money: BmcMoney
+}
+
+export interface BmcVersion { id: string; name: string; reason: string; savedAt: string; content: BmcContent }
+
+export interface BusinessModel extends BmcContent {
+  studentName: string
+  versions: BmcVersion[]
+}
+
 // ---------- App ----------
 
 export interface ProblemStatement {
@@ -225,4 +293,5 @@ export interface AppState {
   mockInterviews: MockInterview[]
   real: RealProject
   lab: IdeaLab
+  bmc: BusinessModel
 }

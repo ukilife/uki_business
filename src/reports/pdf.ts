@@ -1,5 +1,7 @@
 import { jsPDF } from 'jspdf'
 import logo from '@/assets/uki-logo.png'
+import { BLOCKS, COLOURS, CREDIT, STATUSES } from '@/content/bmc'
+import type { CanvasNote, NoteStatus } from '@/types'
 import type { Block, Report } from './types'
 
 type RGB = [number, number, number]
@@ -11,6 +13,10 @@ const LINE: RGB = [223, 229, 236]
 const PALE: RGB = [239, 242, 246]
 const BLUE: RGB = [59, 107, 153]
 const WHITE: RGB = [255, 255, 255]
+const GOOD: RGB = [23, 112, 63]
+const BAD: RGB = [179, 38, 30]
+const OUTER: RGB = [255, 246, 234]
+const INNER: RGB = [240, 244, 249]
 
 const PAGE = { w: 210, h: 297, left: 18, right: 192, top: 20, bottom: 276 }
 const WIDTH = PAGE.right - PAGE.left
@@ -33,6 +39,7 @@ class Writer {
   readonly doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   y = PAGE.top
   private section = 0
+  private readonly landscape = new Set<number>()
   private readonly ctx = document.createElement('canvas').getContext('2d')!
 
   // ---------- Text ----------
@@ -98,7 +105,7 @@ class Writer {
   // ---------- Page flow ----------
 
   newPage() {
-    this.doc.addPage()
+    this.doc.addPage('a4', 'portrait')
     this.y = PAGE.top
   }
 
@@ -187,6 +194,9 @@ class Writer {
         this.y += height + 3
         break
       }
+      case 'canvas':
+        this.canvas(b.title, b.notes)
+        break
       case 'qa': {
         this.room(22)
         this.text(b.label, { size: 8.5, color: ORANGE_DARK }, { after: 0 })
@@ -235,6 +245,75 @@ class Writer {
         break
       }
     }
+  }
+
+  private statusMark(status: NoteStatus, x: number, y: number, r: number) {
+    const { doc } = this
+    doc.setLineWidth(0.25)
+    if (status === 'supported') doc.setFillColor(...GOOD).circle(x, y, r, 'F')
+    else if (status === 'challenged') doc.setFillColor(...BAD).triangle(x, y - r, x - r, y + r, x + r, y + r, 'F')
+    else if (status === 'needs') doc.setDrawColor(...NAVY).rect(x - r, y - r, r * 2, r * 2, 'S')
+    else doc.setDrawColor(...NAVY).circle(x, y, r, 'S')
+  }
+
+  /** One landscape page. Text shrinks to fit; notes that still do not fit are listed in full afterwards. */
+  private canvas(title: string, notes: CanvasNote[]) {
+    const { doc } = this
+    doc.addPage('a4', 'landscape')
+    this.landscape.add(doc.getNumberOfPages())
+    const box = { x: 10, y: 21, w: 277, rows: [62, 62, 40], gap: 2 }
+    const heading: Style = { size: 15, bold: true }
+    this.drawLine(this.wrap(title, 215, heading)[0], box.x, 9, heading)
+    doc.addImage(logo, 'PNG', 267, 5.5, 20, 11.6)
+    const col = (box.w + box.gap) / 10
+
+    for (const b of BLOCKS) {
+      const [row, column, rs, cs] = b.area.split('/').map((s) => Number(s.replace('span', '')))
+      const x = box.x + (column - 1) * col
+      const y = box.y + box.rows.slice(0, row - 1).reduce((a, h) => a + h + box.gap, 0)
+      const w = cs * col - box.gap
+      const h = box.rows.slice(row - 1, row - 1 + rs).reduce((a, v) => a + v + box.gap, -box.gap)
+      doc.setFillColor(...(b.part === 'outer' ? OUTER : INNER)).setDrawColor(...(b.part === 'outer' ? ORANGE : BLUE)).setLineWidth(0.3).rect(x, y, w, h, 'FD')
+      this.drawLine({ text: `${b.n}. ${b.name}`, raster: false }, x + 2.5, y + 1.6, { size: 9, bold: true })
+
+      const own = notes.filter((n) => n.block === b.id)
+      const top = y + 8
+      const space = h - 10
+      const lay = (size: number) => own.map((n) => {
+        const lines = this.wrap(n.text, w - 10, { size })
+        return { n, lines, h: lines.length * this.lineHeight({ size }) + 1.6 }
+      })
+      const total = (l: { h: number }[]) => l.reduce((a, r) => a + r.h + 1.2, 0)
+      let size = 9
+      let laid = lay(size)
+      while (size > 6 && total(laid) > space) laid = lay((size -= 0.5))
+      const style: Style = { size }
+      let at = top
+      let drawn = 0
+      const more = total(laid) > space ? 4 : 0
+      for (const r of laid) {
+        if (at + r.h > top + space - more) break
+        doc.setFillColor(...COLOURS.find((c) => c.id === r.n.colour)!.rgb).rect(x + 2, at, w - 4, r.h, 'F')
+        this.statusMark(r.n.status, x + 4.4, at + 0.8 + this.lineHeight(style) / 2, 0.9)
+        r.lines.forEach((l, i) => this.drawLine(l, x + 7, at + 0.8 + i * this.lineHeight(style), style))
+        at += r.h + 1.2
+        drawn++
+      }
+      if (drawn < own.length) this.drawLine({ text: `${own.length - drawn} more on the next page`, raster: false }, x + 2.5, y + h - 4.4, { size: 7, color: GREY })
+    }
+
+    let x = box.x + 1
+    for (const s of STATUSES) {
+      this.statusMark(s.id, x, 193.2, 0.9)
+      const style: Style = { size: 7.5, color: GREY }
+      this.drawLine({ text: s.name, raster: false }, x + 2, 191.3, style)
+      this.use(style)
+      x += doc.getTextWidth(s.name) + 9
+    }
+    this.use({ size: 6.5, color: GREY })
+    doc.text(CREDIT, box.x + box.w, 194, { align: 'right' })
+    // Whatever follows starts on a fresh portrait page.
+    this.y = PAGE.h
   }
 
   /** Table whose rows may be taller than a page: long cells continue on the next one. */
@@ -286,10 +365,12 @@ class Writer {
     const pages = this.doc.getNumberOfPages()
     for (let p = 1; p <= pages; p++) {
       this.doc.setPage(p)
-      this.doc.setDrawColor(...LINE).setLineWidth(0.3).line(PAGE.left, 283, PAGE.right, 283)
+      const wide = this.landscape.has(p)
+      const [left, right, y] = wide ? [10, 287, 198] : [PAGE.left, PAGE.right, 283]
+      this.doc.setDrawColor(...LINE).setLineWidth(0.3).line(left, y, right, y)
       this.use({ size: 8, color: GREY })
-      this.doc.text(`Uki Technology School. ${r.title}. ${r.footer}`, PAGE.left, 288)
-      this.doc.text(`Page ${p} of ${pages}`, PAGE.right, 288, { align: 'right' })
+      this.doc.text(`Uki Technology School. ${r.title}. ${r.footer}`, left, y + 5)
+      this.doc.text(`Page ${p} of ${pages}`, right, y + 5, { align: 'right' })
     }
   }
 }

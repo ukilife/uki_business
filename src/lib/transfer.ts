@@ -1,5 +1,7 @@
-import type { AppState, Hypothesis, IdeaLab, MockInterview, Question, RealProject } from '@/types'
-import { normaliseLab, normaliseMock, normaliseReal } from './normalise'
+import type { AppState, BusinessModel, Hypothesis, IdeaLab, MockInterview, Question, RealProject } from '@/types'
+import { contentOf, hasContent } from './bmc'
+import { newId } from './utils'
+import { normaliseBmc, normaliseLab, normaliseMock, normaliseReal } from './normalise'
 
 const APP = 'uki-validate-before-you-build'
 
@@ -13,6 +15,8 @@ export interface TransferFile {
   realValidation: RealProject
   /** Brainstorming. Null in files exported before the idea lab existed. */
   ideaLab: IdeaLab | null
+  /** Draft business model with its versions. Null in older files. */
+  businessModel: BusinessModel | null
 }
 
 export const buildExport = (s: AppState): TransferFile => ({
@@ -22,6 +26,7 @@ export const buildExport = (s: AppState): TransferFile => ({
   mockInterviews: s.mockInterviews,
   realValidation: { ...s.real, draft: null },
   ideaLab: { ...s.lab, draft: null },
+  businessModel: s.bmc,
 })
 
 export const parseImport = (text: string): TransferFile => {
@@ -39,6 +44,7 @@ export const parseImport = (text: string): TransferFile => {
     mockInterviews: Array.isArray(data.mockInterviews) ? data.mockInterviews.map(normaliseMock) : [],
     realValidation: normaliseReal(data.realValidation),
     ideaLab: data.ideaLab ? normaliseLab(data.ideaLab) : null,
+    businessModel: data.businessModel ? normaliseBmc(data.businessModel) : null,
   }
 }
 
@@ -67,10 +73,21 @@ const mergeLab = (current: IdeaLab, incoming: IdeaLab): IdeaLab => ({
   strength: fillGaps(current.strength, incoming.strength),
 })
 
+/** Two canvases cannot be mixed sensibly, so an imported one is kept beside the current one as a version. */
+const mergeBmc = (current: BusinessModel, incoming: BusinessModel): BusinessModel => {
+  const versions = byId(current.versions, incoming.versions)
+  if (!hasContent(incoming)) return { ...current, versions }
+  if (!hasContent(current)) return { ...incoming, studentName: current.studentName || incoming.studentName, versions }
+  const content = contentOf(incoming)
+  if (JSON.stringify(content) === JSON.stringify(contentOf(current))) return { ...current, versions }
+  return { ...current, versions: [...versions, { id: newId(), name: `Imported: ${incoming.name.trim() || 'business model'}`, reason: 'Added from an imported file.', savedAt: new Date().toISOString(), content }] }
+}
+
 export const mergeImport = (s: AppState, file: TransferFile): Partial<AppState> => {
   const inc = file.realValidation
   return {
     mockInterviews: byId(s.mockInterviews, file.mockInterviews),
+    ...(file.businessModel && { bmc: mergeBmc(s.bmc, file.businessModel) }),
     ...(file.ideaLab && { lab: mergeLab(s.lab, file.ideaLab) }),
     real: {
       plan: fillGaps(s.real.plan, inc.plan),
@@ -87,4 +104,5 @@ export const replaceImport = (file: TransferFile): Partial<AppState> => ({
   mockInterviews: file.mockInterviews,
   real: file.realValidation,
   ...(file.ideaLab && { lab: file.ideaLab }),
+  ...(file.businessModel && { bmc: file.businessModel }),
 })

@@ -31,7 +31,7 @@ export const ValidationOverview = () => {
     { to: '/presentation', title: 'Interactive presentation', text: 'Fifteen short slides with polls, sorting activities and examples.', status: slide > 0 ? `Continue from slide ${slide + 1}` : '15 slides', style: 'panel' },
     { to: '/playground', title: 'Customer interview playground', text: 'Prepare questions, run a three-minute mock interview and reflect on it.', status: `${mocks} submitted`, style: 'guess', kind: 'mock' as const },
     { to: '/validation', title: 'Real customer validation', text: 'Plan your research, record actual interviews and see the results.', status: `${reals} of ${planned} interviews`, style: 'proven', kind: 'real' as const },
-    { to: '/report', title: 'Validation report', text: 'Check what is complete, preview and download your PDF.', status: 'Three report types', style: 'panel' },
+    { to: '/report', title: 'Validation report', text: 'Check what is complete, preview and download your PDF.', status: 'Four report types', style: 'panel' },
   ]
 
   return (

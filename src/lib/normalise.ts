@@ -3,9 +3,9 @@
  * Unknown keys are dropped; wrong types fall back to safe defaults.
  */
 import type {
-  AppState, Clock, Hypothesis, Idea, IdeaLab, MockInterview, Objective, Observation, Question, RealInterview, RealProject,
+  AppState, BlockId, BmcContent, BusinessModel, CanvasNote, Clock, Hypothesis, Idea, IdeaLab, MockInterview, Objective, Observation, Question, RealInterview, RealProject,
 } from '@/types'
-import { emptyInterview, emptyLab, emptyMock, emptyObservation, emptyReal, emptyState } from '@/store/defaults'
+import { emptyActivity, emptyContent, emptyPartner, emptyResource, emptyInterview, emptyLab, emptyMock, emptyObservation, emptyReal, emptyState } from '@/store/defaults'
 import { newId } from './utils'
 
 type Obj = Record<string, unknown>
@@ -163,6 +163,56 @@ export const normaliseLab = (v: unknown): IdeaLab => {
   }
 }
 
+const BLOCK_IDS: readonly BlockId[] = ['segments', 'value', 'channels', 'relationships', 'revenue', 'activities', 'partners', 'resources', 'costs']
+
+const canvasNote = (v: unknown): CanvasNote[] => {
+  const n = obj(v)
+  const block = BLOCK_IDS.find((b) => b === n.block)
+  if (!block || !str(n.text).trim()) return []
+  return [{
+    id: str(n.id) || newId(),
+    block,
+    text: str(n.text),
+    colour: oneOf(n.colour, ['yellow', 'orange', 'blue', 'green', 'pink'] as const, 'yellow'),
+    status: oneOf(n.status, ['assumption', 'supported', 'challenged', 'needs'] as const, 'assumption'),
+    source: str(n.source),
+    edited: n.edited === true,
+  }]
+}
+
+const bmcContent = (v: unknown): BmcContent => {
+  const b = obj(v)
+  const base = emptyContent()
+  const money = obj(b.money)
+  const row = <T extends { id: string }>(empty: T) => (x: unknown): T => {
+    const r = strFields(empty, x)
+    return { ...r, id: r.id || newId() }
+  }
+  return {
+    ...strFields({ name: '', about: '', currency: base.currency }, b),
+    notes: arr(b.notes).flatMap(canvasNote),
+    answers: Object.fromEntries(Object.entries(obj(b.answers)).map(([k, a]) => [k, str(a)])),
+    journey: Object.fromEntries(Object.entries(obj(b.journey)).map(([k, a]) => [k, strs(a)])),
+    revenueModels: strs(b.revenueModels),
+    activities: arr(b.activities).map((x) => row(emptyActivity())(x)),
+    partners: arr(b.partners).map((x) => row(emptyPartner())(x)),
+    resources: arr(b.resources).map((x) => ({ ...row(emptyResource())(x), cost: num(obj(x).cost, 0) })),
+    money: Object.fromEntries(Object.entries(base.money).map(([k, d]) => [k, typeof d === 'boolean' ? money[k] === true : num(money[k], d as number)])) as unknown as BmcContent['money'],
+  }
+}
+
+export const normaliseBmc = (v: unknown): BusinessModel => {
+  const b = obj(v)
+  return {
+    ...bmcContent(b),
+    studentName: str(b.studentName),
+    versions: arr(b.versions).map((x) => {
+      const r = obj(x)
+      return { ...strFields({ id: newId(), name: 'Version', reason: '', savedAt: '' }, r), content: bmcContent(r.content) }
+    }),
+  }
+}
+
 export const normaliseState = (v: unknown): AppState => {
   const s = obj(v)
   const base = emptyState()
@@ -176,5 +226,6 @@ export const normaliseState = (v: unknown): AppState => {
     mockInterviews: arr(s.mockInterviews).map(normaliseMock),
     real: normaliseReal(s.real),
     lab: normaliseLab(s.lab),
+    bmc: normaliseBmc(s.bmc),
   }
 }

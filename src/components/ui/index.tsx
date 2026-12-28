@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Check, ChevronDown, FlaskConical, Lightbulb, MessagesSquare, Plus, ShieldCheck, X } from 'lucide-react'
+import { Check, ChevronDown, FlaskConical, LayoutDashboard, Lightbulb, MessagesSquare, Plus, ShieldCheck, X } from 'lucide-react'
 import type { DataKind } from '@/types'
 import { cx } from '@/lib/utils'
 
@@ -8,6 +8,7 @@ import { cx } from '@/lib/utils'
 const KIND = {
   demo: { label: 'Demonstration data', icon: FlaskConical, style: 'border-dashed border-mist-400 bg-mist-100 text-mist-600' },
   idea: { label: 'Brainstorming, not validated', icon: Lightbulb, style: 'border-dashed border-navy-500 bg-navy-50 text-navy-800' },
+  model: { label: 'Draft model with assumptions', icon: LayoutDashboard, style: 'border-dashed border-navy-500 bg-navy-50 text-navy-800' },
   mock: { label: 'Mock practice', icon: MessagesSquare, style: 'border-dashed border-orange-600 bg-orange-50 text-orange-700' },
   real: { label: 'Real customer evidence', icon: ShieldCheck, style: 'border-solid border-navy-900 bg-navy-900 text-white' },
 } as const
@@ -62,6 +63,44 @@ export const Field = ({ label, value, onChange, hint, error, required, rows, cla
           {error || hint}
         </p>
       )}
+    </div>
+  )
+}
+
+export const SelectField = ({ label, value, options, onChange, className }: { label: string; value: string; options: (string | { value: string; label: string })[]; onChange: (v: string) => void; className?: string }) => {
+  const id = useId()
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
+      <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => (typeof o === 'string' ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>))}
+      </select>
+    </div>
+  )
+}
+
+/** Number that is never negative. Shows an empty box for zero, and allows typing "0.5". */
+export const NumberField = ({ label, value, onChange, hint }: { label: string; value: number; onChange: (v: number) => void; hint?: string }) => {
+  const id = useId()
+  const [text, setText] = useState(value ? String(value) : '')
+  const shown = (Number(text) || 0) === value ? text : value ? String(value) : ''
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
+      <input
+        id={id}
+        inputMode="decimal"
+        className="input"
+        aria-describedby={hint ? `${id}-help` : undefined}
+        value={shown}
+        onChange={(e) => {
+          const next = e.target.value.replace(/,/g, '')
+          if (!/^\d{0,12}(\.\d{0,4})?$/.test(next)) return
+          setText(next)
+          onChange(Number(next) || 0)
+        }}
+      />
+      {hint && <p id={`${id}-help`} className="mt-1.5 text-xs leading-relaxed text-mist-500">{hint}</p>}
     </div>
   )
 }
@@ -221,7 +260,7 @@ export const PageHeader = ({ title, children, kind }: { title: string; children:
 
 // ---------- Dialogs ----------
 
-export const Dialog = ({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) => {
+export const Dialog = ({ title, children, onClose, actions, wide }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode; wide?: boolean }) => {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -235,7 +274,7 @@ export const Dialog = ({ title, children, onClose, actions }: { title: string; c
         e.preventDefault()
         onClose()
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-white p-6 text-navy-900 shadow-2xl backdrop:bg-navy-950/60"
+      className={cx('m-auto', wide ? 'w-[min(52rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]', 'rounded-xl bg-white p-6 text-navy-900 shadow-2xl backdrop:bg-navy-950/60')}
     >
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="mt-2 text-sm leading-relaxed text-mist-600">{children}</div>

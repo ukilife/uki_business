@@ -1,5 +1,6 @@
 import logo from '@/assets/uki-logo.png'
 import { KindBadge } from '@/components/ui'
+import { BlockTitle, CanvasGrid, NotesView } from '@/features/bmc/CanvasGrid'
 import type { Block, Report } from './types'
 
 const Pre = ({ children }: { children: string }) => <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{children}</span>
@@ -28,6 +29,7 @@ const View = ({ b, n }: { b: Block; n: number }) => {
       </div>
     )
     case 'callout': return <p className="border-l-4 border-orange-500 bg-mist-100 px-4 py-3 leading-relaxed">{b.text}</p>
+    case 'canvas': return <CanvasGrid className="py-4 text-xs" render={(x) => <><BlockTitle block={x} /><NotesView notes={b.notes} block={x.id} /></>} />
     case 'qa': return (
       <div className="py-1">
         <p className="text-xs text-orange-700">{b.label}</p>

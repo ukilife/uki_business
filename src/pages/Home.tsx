@@ -12,7 +12,7 @@ export const Home = () => {
       <section className="grid items-center gap-8 rounded-2xl bg-navy-900 p-6 text-white sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-14">
         <div>
           <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Uki Common Business Sessions</h1>
-          <p className="mt-4 max-w-xl text-lg text-navy-200 sm:text-xl">Find a problem worth solving, then check it with real customers before you build.</p>
+          <p className="mt-4 max-w-xl text-lg text-navy-200 sm:text-xl">Find a problem worth solving, check it with real customers, then plan the business around it.</p>
           <Link to={SESSIONS[0].to} className="btn btn-primary mt-8 min-h-12 px-6 text-base">Start with the idea lab <ArrowRight className="size-5" /></Link>
         </div>
         <IdeaToEvidence className="w-full text-navy-200" />

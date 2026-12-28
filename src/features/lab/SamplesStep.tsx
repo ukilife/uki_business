@@ -1,7 +1,6 @@
-import { useId } from 'react'
 import { ArrowRight, Check, ExternalLink, RotateCcw, Save } from 'lucide-react'
 import { Picker } from '@/components/activities'
-import { KindBadge } from '@/components/ui'
+import { KindBadge, NumberField } from '@/components/ui'
 import { CROWDED, SAMPLE_IDEAS, SAMPLES_CHECKED, type SampleIdea } from '@/content/sampleIdeas'
 import { customersNeeded } from '@/lib/ideas'
 import { newId } from '@/lib/utils'
@@ -16,16 +15,6 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
   <div><dt className="text-sm font-semibold">{label}</dt><dd className="mt-1 leading-relaxed text-mist-600">{children}</dd></div>
 )
 
-const AmountField = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => {
-  const id = useId()
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
-      <input id={id} type="number" min={0} step={500} inputMode="numeric" className="input" value={value || ''} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
-    </div>
-  )
-}
-
 const BreakEven = ({ idea }: { idea: SampleIdea }) => {
   const { unit, ...start } = idea.money
   const [m, setM] = useActivity(`lab-money-${idea.id}`, start)
@@ -34,9 +23,9 @@ const BreakEven = ({ idea }: { idea: SampleIdea }) => {
     <section aria-label="Break-even calculator" className="space-y-4 rounded-xl bg-mist-100 p-4">
       <div><h4 className="font-semibold">Could it pay for itself?</h4><p className="mt-1 text-sm text-mist-600">Rupees per month. These starting numbers are invented for practice. Replace them with what you learn from real people.</p></div>
       <div className="grid items-end gap-4 sm:grid-cols-3">
-        <AmountField label="Income from each" value={m.price} onChange={(price) => setM({ ...m, price })} />
-        <AmountField label="Cost to serve each" value={m.cost} onChange={(cost) => setM({ ...m, cost })} />
-        <AmountField label="Fixed costs, including pay" value={m.fixed} onChange={(fixed) => setM({ ...m, fixed })} />
+        <NumberField label="Income from each" value={m.price} onChange={(price) => setM({ ...m, price })} />
+        <NumberField label="Cost to serve each" value={m.cost} onChange={(cost) => setM({ ...m, cost })} />
+        <NumberField label="Fixed costs, including pay" value={m.fixed} onChange={(fixed) => setM({ ...m, fixed })} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-lg font-semibold">{needed === null ? 'Each one costs as much as it earns, so this can never break even.' : `Break even at ${needed.toLocaleString('en')} ${unit}.`}</p>

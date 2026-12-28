@@ -1,6 +1,6 @@
 # Uki Common Business Sessions
 
-An interactive website for Uki Technology School business sessions. It has two so far: the AI era idea lab, and Validate Before You Build, a 25-minute session on testing ideas with real customers.
+An interactive website for Uki Technology School business sessions. It has three so far: the AI era idea lab; Validate Before You Build, a 25-minute session on testing ideas with real customers; and the Business Model Lab.
 
 ## Use it
 
@@ -40,4 +40,6 @@ npm run build    # type check and build dist/index.html
 - Question suggestions are simple wording rules, not AI.
 - Idea lab results are brainstorming, never evidence.
 - Sample ideas live in `src/content/sampleIdeas.ts`. Recheck “what already exists” and update `SAMPLES_CHECKED` before each new intake. Calculator figures are invented starting points.
+- The Business Model Canvas is used under CC BY-SA 3.0, so keep the credit to Strategyzer. The Value Proposition Canvas has its own copyright: ask Strategyzer before any commercial use.
+- Business model checks are fixed rules in `src/lib/bmc.ts`, not AI. Calculator results are learning estimates.
 - Mock and real interviews are stored separately and never combined in a report.

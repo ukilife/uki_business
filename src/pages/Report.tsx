@@ -5,6 +5,7 @@ import { DataControls } from '@/components/DataControls'
 import { Empty, Feedback, KindBadge, PageHeader } from '@/components/ui'
 import { cx, formatDate } from '@/lib/utils'
 import { conclusionErrors, planErrors } from '@/lib/validation'
+import { buildBmcReport } from '@/reports/bmcReport'
 import { buildIdeaReport } from '@/reports/ideaReport'
 import { buildMockReport } from '@/reports/mockReport'
 import { downloadReport } from '@/reports/pdf'
@@ -71,6 +72,27 @@ const IdeaPanel = () => {
   )
 }
 
+const ModelPanel = () => {
+  const bmc = useStore((s) => s.bmc)
+  if (!bmc.notes.length)
+    return (
+      <Empty title="No canvas notes yet" action={<Link to="/business-model" className="btn btn-primary">Open the business model lab</Link>}>
+        Add notes to your Business Model Canvas. Your report will appear here.
+      </Empty>
+    )
+  const ready = Boolean(bmc.studentName.trim() && bmc.name.trim())
+  const report = buildBmcReport(bmc)
+  return (
+    <div className="space-y-6">
+      <div className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+        <p className="text-sm text-mist-600">{ready ? `Prepared by ${bmc.studentName}.` : 'Add your name and a business name in the business model lab before you download.'}</p>
+        <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => downloadReport(report)}><Download className="size-4" /> Download PDF</button>
+      </div>
+      <ReportPreview report={report} />
+    </div>
+  )
+}
+
 const MockPanel = () => {
   const list = useStore((s) => s.mockInterviews)
   const [id, setId] = useState('')
@@ -100,12 +122,12 @@ const MockPanel = () => {
 
 export const Report = () => {
   const [params, setParams] = useSearchParams()
-  const type = (['mock', 'idea'] as const).find((t) => t === params.get('type')) ?? 'real'
+  const type = (['mock', 'idea', 'model'] as const).find((t) => t === params.get('type')) ?? 'real'
   return (
     <div>
-      <PageHeader title="Validation Report">Preview and download your reports. Ideas, practice and real evidence are always kept in separate documents.</PageHeader>
-      <div role="group" aria-label="Report type" className="mb-6 grid gap-3 sm:grid-cols-3">
-        {([['real', 'Real customer validation report', 'For your assignment submission.'], ['mock', 'Mock customer interview report', 'A record of your practice.'], ['idea', 'Idea lab report', 'Observed problems and early ideas.']] as const).map(([id, title, text]) => (
+      <PageHeader title="Validation Report">Preview and download your reports. Ideas, practice, business models and real evidence are always kept in separate documents.</PageHeader>
+      <div role="group" aria-label="Report type" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {([['real', 'Real customer validation report', 'For your assignment submission.'], ['mock', 'Mock customer interview report', 'A record of your practice.'], ['idea', 'Idea lab report', 'Observed problems and early ideas.'], ['model', 'Business model report', 'Your canvas, numbers and versions.']] as const).map(([id, title, text]) => (
           <button key={id} type="button" aria-pressed={type === id} onClick={() => setParams({ type: id }, { replace: true })} className={cx('rounded-xl border-2 p-4 text-left', type === id ? 'border-orange-500 bg-orange-50' : 'border-mist-300 bg-white hover:border-navy-500')}>
             <KindBadge kind={id} />
             <span className="mt-3 block font-semibold">{title}</span>
@@ -113,7 +135,7 @@ export const Report = () => {
           </button>
         ))}
       </div>
-      {type === 'real' ? <RealPanel /> : type === 'mock' ? <MockPanel /> : <IdeaPanel />}
+      {type === 'real' ? <RealPanel /> : type === 'mock' ? <MockPanel /> : type === 'model' ? <ModelPanel /> : <IdeaPanel />}
       <div className="mt-10"><DataControls /></div>
     </div>
   )

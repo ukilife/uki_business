@@ -40,4 +40,17 @@ export const SESSIONS: Session[] = [
       { to: '/report', label: 'Report', text: 'Preview and download your PDF' },
     ],
   },
+  {
+    label: 'Business model',
+    title: 'Business Model Lab',
+    text: 'Turn a tested idea into a business that can survive and grow, using the nine blocks of the Business Model Canvas.',
+    to: '/business-model',
+    action: 'Open the business model lab',
+    pages: [
+      { to: '/business-model?step=segments', label: 'Learn the nine blocks', text: 'From customers inwards, in teaching order' },
+      { to: '/business-model?step=canvas', label: 'My canvas', text: 'Build, label and present your canvas' },
+      { to: '/business-model?step=examples', label: 'Example canvases', text: 'Six businesses, from software to a bakery' },
+      { to: '/business-model?step=versions', label: 'Versions', text: 'Save, compare and restore your model' },
+    ],
+  },
 ]

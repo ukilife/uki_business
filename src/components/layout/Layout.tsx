@@ -55,9 +55,10 @@ export const Layout = ({ children }: { children: ReactNode }) => {
         {children}
       </main>
       <footer className="border-t border-mist-200 bg-white">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-mist-600 sm:px-6">
-          Uki Technology School, by Yarl IT Hub. Everything you type stays in this browser.
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 py-4 text-sm text-mist-600 sm:px-6">
+          <p>© {new Date().getFullYear()} Uki Technology School, by Yarl IT Hub. Everything you type stays in this browser.</p>
+          <a href="https://www.uki.life" target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center font-medium text-navy-900 underline decoration-mist-300 underline-offset-4 hover:decoration-navy-900">www.uki.life</a>
+        </div>
       </footer>
     </div>
   )
